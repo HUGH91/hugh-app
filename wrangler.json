@@ -2,9 +2,24 @@
   "name": "hugh-app",
   "compatibility_date": "2026-10-24",
   "assets": {
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
   },
   "build": {
     "command": "node build.mjs"
-  }
+  },
+  "main": "worker.mjs",
+  "vars": {
+    "ARTIST_SLUG": "hugh-augustine",
+    "LABEL_ORIGIN": "https://label-hq.hughaugustine.workers.dev"
+  },
+  "services": [
+    {
+      "binding": "LABEL",
+      "service": "label-hq"
+    }
+  ]
 }

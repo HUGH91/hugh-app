@@ -1,30 +1,14 @@
 # Hugh app
 
-A fan site for Hugh Augustine with sections for music, videos, a shop, shows, updates, a contact page and a "Proud to Pay" support page. It's built as one HTML page with no build step.
+Hugh Augustine’s custom public site. HUGHniversal supplies the published catalog, profile, shows, announcements, merchandise and mailing list. The Hugh app keeps its photography, navigation, saved collection and fan contact form.
 
-This is the design preview that was first built and hosted in ChatGPT (hugh-app.mellowplume303961.chatgpt.site). These are the same files that preview served, copied over unchanged on Nov 24, 2026.
+## Publish and edit
 
-## Files
+1. Deploy the HUGHniversal public artist feed first. Open the artist’s **Website** editor, confirm its address, and make the site public.
+2. In this repo’s `wrangler.json`, set `ARTIST_SLUG` to that exact address segment (default `hugh-augustine`). If the artist address changes, update this setting. Set `LABEL_ORIGIN` to the public label origin for media, release links, product checkout and booking. The `LABEL` service binding targets the `label-hq` Worker in the same Cloudflare account.
+3. Deploy the `hugh-app` Worker with `npx wrangler deploy`. Wrangler stages the site through `node build.mjs`. For local development, start the backend Worker and run `npx wrangler dev` here with the matching local binding.
+4. Edit the profile, links, store, shows and announcements in HUGHniversal. Use **Featured video** or **Proud to Pay support link** for a published video or hosted support page. Until a support URL is supplied, Proud to Pay shows its original preview. Support payments through an external provider require separate reconciliation.
 
-- `index.html`: the whole app (HTML, CSS and JavaScript in one file)
-- `assets/`: the four photos the app uses, from the *Please Wait to Be Seated* cover shoot (photography: Melian Junius / @violavioletti)
+Mailing-list signup on Connect and Updates writes through HUGHniversal’s artist-news signup flow. Tagged placements survive via `?utm_source=...`. The contact form forwards individual messages separately. Products open their exact listing on the label site, where existing checkout settings apply. Saved items stay on the fan’s device.
 
-## Run it
-
-Open `index.html` in a browser, or serve the folder from any static host:
-
-```
-python3 -m http.server 8000
-```
-
-Then go to http://localhost:8000.
-
-Cloudflare deployment: connect this repository in Workers & Pages, select main, set the Worker name to `hugh-app`, leave the dashboard build command empty, and deploy with `npx wrangler deploy`. Wrangler runs `node build.mjs` to stage only the site files under `public/`. After the first deployment, test the contact form at the new address.
-
-## Current state
-
-- **Contact form:** sends messages to yohugh91@gmail.com through FormSubmit (formsubmit.co). This was confirmed working in October 2026.
-- **Shop and Proud to Pay:** previews only. No payments are collected and checkout isn't connected.
-- **Music and videos:** the players only preview files from the visitor's own device. No audio or video has been uploaded yet.
-- **Shows:** no confirmed dates yet.
-- **Saved collection:** stored in the visitor's own browser (localStorage).
+The frontend reads only the public feed and sends no fan browser cookies to the label. Hidden or unavailable sites show a retry state. The public artist feed requires no new database migration.
