@@ -19,7 +19,7 @@ python3 -m http.server 8000
 
 Then go to http://localhost:8000.
 
-To publish it for free, turn on GitHub Pages for this repo (Settings → Pages → deploy from the `main` branch). Pages on a private repo needs a paid GitHub plan, so you would need to make the repo public or upgrade.
+Cloudflare deployment: connect this repository in Workers & Pages, select main, set the Worker name to `hugh-app`, leave the dashboard build command empty, and deploy with `npx wrangler deploy`. Wrangler runs `node build.mjs` to stage only the site files under `public/`. After the first deployment, test the contact form at the new address.
 
 ## Current state
 
@@ -28,4 +28,3 @@ To publish it for free, turn on GitHub Pages for this repo (Settings → Pages �
 - **Music and videos:** the players only preview files from the visitor's own device. No audio or video has been uploaded yet.
 - **Shows:** no confirmed dates yet.
 - **Saved collection:** stored in the visitor's own browser (localStorage).
-- The contact form's no-JavaScript fallback redirects to `thanks.html` on the old ChatGPT preview address. If the site moves, update the `_next` value in `index.html` to the new address.
