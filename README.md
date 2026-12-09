@@ -12,3 +12,7 @@ Hugh Augustine’s custom public site. HUGHniversal supplies the published catal
 Mailing-list signup on Connect and Updates writes through HUGHniversal’s artist-news signup flow. Tagged placements survive via `?utm_source=...`. The contact form forwards individual messages separately. Products open their exact listing on the label site, where existing checkout settings apply. Saved items stay on the fan’s device.
 
 The frontend reads only the public feed and sends no fan browser cookies to the label. Hidden or unavailable sites show a retry state. The public artist feed requires no new database migration.
+
+## Everything editable from HUGHniversal
+
+All wording, the two home story photos, videos, social links, the support link, store and booking switches come from the artist's **Website** editor (Page and Custom site tabs). Blank fields fall back to the built-in text and photos in this repo. Connect messages and booking requests post to `/api/artist` (`form=message` / `form=booking`) and land in the portal Inbox; if the portal names a message email, a copy is also sent through FormSubmit.

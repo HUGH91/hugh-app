@@ -97,3 +97,70 @@ function bindSignup() {
     } finally { button.disabled = false; }
   };
 }
+
+// ---- Everything below reads the portal's Website → Custom site settings. Blank keeps the built-in wording. ----
+const SOCIAL_NAMES = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', spotify: 'Spotify', apple: 'Apple Music', soundcloud: 'SoundCloud', x: 'X', facebook: 'Facebook', website: 'Website' };
+const content = () => artistFeed?.content || {};
+function txt(id, fallback) { return content().text?.[id] || fallback; }
+function lines(value) { return esc(value).replace(/\n/g, '<br>'); }
+function photo(which, fallback) { return publicUrl(content().photos?.[which]) || fallback; }
+function artistName() { return artistFeed?.artist.name || 'Hugh Augustine'; }
+function storeOpen() { return artistFeed?.artist.storeOpen !== false; }
+function supportUrl() { return artistFeed?.artist.socials?.support || ''; }
+function messageEmail() { return content().messageEmail || ''; }
+function videoList() {
+  const list = Array.isArray(content().videos) ? content().videos : [];
+  if (list.length) return list;
+  const featured = artistFeed?.artist.socials?.featuredVideo;
+  return featured ? [{ title: 'Featured video', url: featured }] : [];
+}
+function embedUrl(value) {
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\.|^m\./, '');
+    let id = '';
+    if (host === 'youtu.be') id = url.pathname.slice(1);
+    else if (host.endsWith('youtube.com')) id = url.searchParams.get('v') || (url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)/) || [])[1] || '';
+    if (/^[\w-]{6,20}$/.test(id)) return 'https://www.youtube-nocookie.com/embed/' + id;
+    const vimeo = host.endsWith('vimeo.com') && url.pathname.match(/\/(\d+)/);
+    if (vimeo) return 'https://player.vimeo.com/video/' + vimeo[1];
+  } catch {}
+  return '';
+}
+function socialLinks() {
+  const socials = artistFeed?.artist.socials || {};
+  const items = Object.entries(socials).filter(([key]) => SOCIAL_NAMES[key]).map(([key, url]) => actionLink(url, SOCIAL_NAMES[key]));
+  return items.length ? '<div class="sociallinks">' + items.join('') + '</div>' : '';
+}
+function applyChrome() {
+  const set = (id, value) => { const el = document.getElementById(id); if (el && value) el.textContent = value; };
+  set('topBar', txt('topBar', ''));
+  set('footerLeft', txt('footerLeft', ''));
+  set('footerRight', txt('footerRight', ''));
+  const socials = document.getElementById('footerSocials');
+  if (socials) socials.innerHTML = socialLinks();
+}
+async function postForm(kind, form) {
+  const body = new URLSearchParams(new FormData(form));
+  body.set('form', kind);
+  const response = await fetch('/api/artist', { method: 'POST', body });
+  let result = {};
+  try { result = await response.json(); } catch {}
+  if (!response.ok || !result.ok) throw new Error(result.error || 'Please try again.');
+}
+function bookingForm() {
+  if (!artistFeed?.artist.bookingOpen) return '';
+  return `<form id="bookingForm" class="panel" style="margin-top:40px"><span class="eyebrow">Booking</span><h2>Book ${esc(artistName())}.</h2><p class="muted">Shows, festivals, private events, features and brand work. Send the details and the team will get back to you.</p><input hidden name="website" tabindex="-1" autocomplete="off"><label>Your name<input class="field" name="name" required maxlength="120" autocomplete="name"></label><label>Email<input class="field" name="email" type="email" required maxlength="254" autocomplete="email"></label><label>Company (optional)<input class="field" name="company" maxlength="120"></label><label>What kind of event<select class="field" name="eventType"><option>Show</option><option>Festival</option><option>Private event</option><option>Brand or sync</option><option>Feature</option><option>Press</option><option>Other</option></select></label><label>Date (optional)<input class="field" name="eventDate" type="date"></label><label>Where (optional)<input class="field" name="location" maxlength="160"></label><label>Budget (optional)<input class="field" name="budget" maxlength="60"></label><label>Details<textarea class="field" name="message" required minlength="10" maxlength="4000"></textarea></label><button class="btn">Send request</button><p role="status"></p></form>`;
+}
+function bindBooking() {
+  const form = document.getElementById('bookingForm');
+  if (!form) return;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const button = form.querySelector('button'), status = form.querySelector('[role=status]');
+    button.disabled = true;
+    try { await postForm('booking', form); status.textContent = 'Thanks, your request was sent.'; form.reset(); }
+    catch (error) { status.textContent = error.message; }
+    finally { button.disabled = false; }
+  };
+}
